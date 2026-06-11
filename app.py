@@ -506,10 +506,16 @@ def show_dashboard_tab(analysis, target_role, match_result):
     gauge_column, chart_column = st.columns([1.05, 1])
 
     with gauge_column:
-        st.plotly_chart(build_ats_gauge(analysis), use_container_width=True)
+        st.metric(
+            "ATS Readiness",
+            f"{analysis['ats_score']}/100",
+            get_readiness_label(analysis["ats_score"]),
+        )
+        st.progress(analysis["ats_score"] / 100)
 
     with chart_column:
-        st.plotly_chart(build_skill_donut(analysis), use_container_width=True)
+        st.metric("Matching Skills", analysis["matching_skill_count"])
+        st.metric("Missing Skills", analysis["missing_skill_count"])
 
     summary_column, action_column = st.columns([1.2, 1])
 
@@ -541,7 +547,11 @@ def show_ats_tab(analysis, target_role):
 
     st.subheader(f"{ICON_TARGET} ATS Analysis")
     show_score_cards(analysis, target_role)
-    st.plotly_chart(build_ats_gauge(analysis), use_container_width=True)
+    st.metric(
+        "ATS Readiness",
+        f"{analysis['ats_score']}/100",
+        get_readiness_label(analysis["ats_score"]),
+    )
     st.caption(analysis["score_note"])
 
     strength_column, weakness_column = st.columns(2)
@@ -574,10 +584,18 @@ def show_skill_gap_tab(analysis):
     chart_column, missing_chart_column = st.columns(2)
 
     with chart_column:
-        st.plotly_chart(build_skill_donut(analysis), use_container_width=True)
+        st.metric("Matching Skills", analysis["matching_skill_count"])
+        st.progress(
+            analysis["matching_skill_count"]
+            / max(analysis["matching_skill_count"] + analysis["missing_skill_count"], 1)
+        )
 
     with missing_chart_column:
-        st.plotly_chart(build_missing_skill_bar(analysis), use_container_width=True)
+        st.metric("Missing Skills", analysis["missing_skill_count"])
+        st.progress(
+            analysis["missing_skill_count"]
+            / max(analysis["matching_skill_count"] + analysis["missing_skill_count"], 1)
+        )
 
     matched_column, missing_column = st.columns(2)
 
@@ -621,7 +639,7 @@ def show_job_match_tab(resume_text, job_description, match_result):
     with missing_column:
         st.metric("Missing Keywords", len(match_result["missing_keywords"]))
 
-    st.plotly_chart(build_job_match_chart(match_result), use_container_width=True)
+    st.progress(match_result["match_score"] / 100)
 
     matched_column, gaps_column = st.columns(2)
 
